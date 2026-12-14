@@ -1,0 +1,57 @@
+import '../models/product.dart';
+
+final List<Product> products = [
+  const Product(
+    id: 1,
+    title: 'Smartphone Nova X',
+    description: 'Écran 6,5 pouces, 128 Go, triple appareil photo.',
+    category: 'smartphones',
+    price: 899.00,
+    rating: 4.5,
+    stock: 12,
+  ),
+  const Product(
+    id: 2,
+    title: 'Ordinateur portable Air 14',
+    description: 'Ultra-léger, 16 Go de RAM, autonomie de 12 heures.',
+    category: 'laptops',
+    price: 1299.00,
+    rating: 4.7,
+    stock: 5,
+  ),
+  const Product(
+    id: 3,
+    title: 'Écouteurs sans fil',
+    description: 'Bluetooth 5.3, réduction de bruit, 24 h d\'autonomie.',
+    category: 'mobile-accessories',
+    price: 79.90,
+    rating: 4.2,
+    stock: 30,
+  ),
+  const Product(
+    id: 4,
+    title: 'Canapé deux places',
+    description: 'Tissu gris confortable, pieds en bois.',
+    category: 'furniture',
+    price: 649.00,
+    stock: 2,
+  ),
+  const Product(
+    id: 5,
+    title: 'Lampe de chevet',
+    description: 'Lumière douce, variateur tactile.',
+    category: 'home-decoration',
+    price: 29.90,
+    rating: 3.9,
+    stock: 0,
+  ),
+  const Product(
+    id: 6,
+    title: 'Café moulu 250 g',
+    description: 'Arabica, torréfaction moyenne.',
+    category: 'groceries',
+    price: 12.50,
+    rating: 4.8,
+    stock: 50,
+  ),
+];

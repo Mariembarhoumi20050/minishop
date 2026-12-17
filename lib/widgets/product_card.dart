@@ -1,141 +1,127 @@
 import 'package:flutter/material.dart';
 import '../models/product.dart';
+import '../utils/ui_helpers.dart';
 import 'favorite_button.dart';
+import 'price_tag.dart';
+import 'product_image.dart';
+import 'rating_stars.dart';
 
-// Étape 7 : retourne l'icône qui correspond à la catégorie
-IconData iconForCategory(String category) {
-  switch (category) {
-    case 'smartphones':
-      return Icons.smartphone;
-    case 'laptops':
-      return Icons.laptop;
-    case 'mobile-accessories':
-      return Icons.headphones;
-    case 'furniture':
-      return Icons.chair;
-    case 'home-decoration':
-      return Icons.light;
-    case 'groceries':
-      return Icons.local_grocery_store;
-    default:
-      return Icons.shopping_bag;
-  }
-}
-
+// Une case de la grille : photo, nom, note, prix, cœur et bouton panier
 class ProductCard extends StatelessWidget {
-  // Étape 6 : un seul paramètre, un objet Product
   final Product product;
+  final VoidCallback onTap;
+  final int index; // sert à décaler l'animation d'apparition
 
-  const ProductCard({super.key, required this.product});
+  const ProductCard({
+    super.key,
+    required this.product,
+    required this.onTap,
+    this.index = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+    final cs = Theme.of(context).colorScheme;
+
+    // Animation d'apparition : la case monte en devenant visible
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 300 + (index % 8) * 60),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, child) => Opacity(
+        opacity: v,
+        child: Transform.translate(offset: Offset(0, 20 * (1 - v)), child: child),
       ),
-      child: Row(
-        children: [
-          // Vignette : la photo du produit (ou l'icône de la catégorie)
-          Container(
-            width: 70,
-            height: 70,
-            decoration: BoxDecoration(
-              color: Colors.teal.shade50,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: _buildThumbnail(),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        margin: EdgeInsets.zero,
+        elevation: 1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Le titre du produit
+                Expanded(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: ProductImage(product: product, hero: true),
+                      ),
+                      Positioned(
+                        top: 2,
+                        right: 2,
+                        child: FavoriteButton(product: product),
+                      ),
+                      Positioned(
+                        left: 6,
+                        top: 6,
+                        child: _badge('-20 %', Colors.orange.shade700),
+                      ),
+                      if (!product.inStock)
+                        Positioned(
+                          left: 6,
+                          bottom: 6,
+                          child: _badge('Rupture', Colors.red),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Text(
                   product.title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  pretty(product.category),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 4),
-                // Étape 8 : la note à la place de la catégorie
-                Text(
-                  product.rating == null
-                      ? 'Pas encore noté'
-                      : '★ ${product.rating}',
-                  style: const TextStyle(color: Colors.grey),
-                ),
+                RatingStars(rating: product.rating),
                 const SizedBox(height: 4),
-                // Le prix formaté
-                Text(
-                  product.formattedPrice,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.teal,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                // Étape 8 : le stock, un seul Text avec deux ternaires
-                Text(
-                  product.inStock ? 'En stock' : 'Rupture de stock',
-                  style: TextStyle(
-                    color: product.inStock ? Colors.green : Colors.red,
-                    fontWeight: FontWeight.w500,
-                  ),
+                Row(
+                  children: [
+                    Expanded(child: PriceTag(product: product)),
+                    IconButton.filled(
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 18,
+                      tooltip: 'Ajouter au panier',
+                      icon: const Icon(Icons.add_shopping_cart),
+                      onPressed: product.inStock
+                          ? () => addToCart(context, product)
+                          : null,
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          const FavoriteButton(),
-        ],
+        ),
       ),
     );
   }
 
-  // Icône de la catégorie : affichée s'il n'y a pas de photo
-  // ou si la photo ne se charge pas (pas d'internet, lien cassé...)
-  Widget _buildIcon() {
-    return Icon(
-      iconForCategory(product.category),
-      size: 36,
-      color: Colors.teal,
-    );
-  }
-
-  // Photo du produit, chargée depuis internet
-  Widget _buildThumbnail() {
-    final url = product.thumbnail;
-    if (url == null) return _buildIcon();
-    return Image.network(
-      url,
-      // contain : la photo entière tient dans la vignette, sans être coupée
-      fit: BoxFit.contain,
-      // Pendant le chargement : un petit cercle qui tourne
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-        return const Center(
-          child: SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        );
-      },
-      // En cas d'erreur : on garde l'icône
-      errorBuilder: (context, error, stackTrace) => _buildIcon(),
+  Widget _badge(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 }

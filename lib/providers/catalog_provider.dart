@@ -81,8 +81,10 @@ class CatalogProvider extends ChangeNotifier {
       if (_category != null && p.category != _category) continue;
       if (q.isNotEmpty &&
           !normalize(p.title).contains(q) &&
+          !normalize(p.titleEn ?? '').contains(q) &&
           !normalize(p.category).contains(q) &&
-          !normalize(p.description).contains(q)) {
+          !normalize(p.description).contains(q) &&
+          !normalize(p.descriptionEn ?? '').contains(q)) {
         continue;
       }
       res.add(p);

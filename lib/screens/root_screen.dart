@@ -6,6 +6,7 @@ import '../providers/tab_provider.dart';
 import 'cart_screen.dart';
 import 'favorites_screen.dart';
 import 'home_screen.dart';
+import '../l10n/tr.dart';
 
 // L'écran principal : 3 onglets en bas (Boutique, Favoris, Panier)
 class RootScreen extends StatelessWidget {
@@ -33,10 +34,10 @@ class RootScreen extends StatelessWidget {
         selectedIndex: index,
         onDestinationSelected: context.read<TabProvider>().go,
         destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.storefront_outlined),
-            selectedIcon: Icon(Icons.storefront_rounded),
-            label: 'Boutique',
+          NavigationDestination(
+            icon: const Icon(Icons.storefront_outlined),
+            selectedIcon: const Icon(Icons.storefront_rounded),
+            label: context.tr('Boutique', 'Shop'),
           ),
           NavigationDestination(
             icon: Badge(
@@ -49,7 +50,7 @@ class RootScreen extends StatelessWidget {
               isLabelVisible: favCount > 0,
               child: const Icon(Icons.favorite_rounded),
             ),
-            label: 'Favoris',
+            label: context.tr('Favoris', 'Favorites'),
           ),
           NavigationDestination(
             icon: Badge(
@@ -62,7 +63,7 @@ class RootScreen extends StatelessWidget {
               isLabelVisible: cartCount > 0,
               child: const Icon(Icons.shopping_bag_rounded),
             ),
-            label: 'Panier',
+            label: context.tr('Panier', 'Cart'),
           ),
         ],
       ),

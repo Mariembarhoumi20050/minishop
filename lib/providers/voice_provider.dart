@@ -11,28 +11,52 @@ class VoiceAssistant extends ChangeNotifier {
 
   String _lang = 'fr';
   bool _listening = false;
-  String _heard = ''; // les mots entendus
+  bool _speaking = false;
+  String _heard = ''; // les mots entendus pendant l'écoute
+  String? _youSaid; // la dernière phrase de l'utilisateur
   String? _reply; // la réponse de l'assistant
   String? _error;
+  String? _webQuery; // ce qu'on peut chercher sur le web
+
+  VoiceAssistant() {
+    // On sait quand la voix s'arrête (pour changer l'icône du bouton 🔊)
+    _tts.setCompletionHandler(() {
+      _speaking = false;
+      notifyListeners();
+    });
+    _tts.setCancelHandler(() {
+      _speaking = false;
+      notifyListeners();
+    });
+  }
 
   String get lang => _lang;
   bool get isFrench => _lang == 'fr';
   bool get listening => _listening;
+  bool get speaking => _speaking;
+  String? get youSaid => _youSaid;
+  String? get webQuery => _webQuery;
+  bool get hasReply => _reply != null;
   String get locale => isFrench ? 'fr-FR' : 'en-US';
 
-  // Le texte affiché dans la bulle de l'assistant (null = pas de bulle)
+  // Le texte de la bulle (null = pas de bulle)
   String? get message {
     if (_listening) {
       if (_heard.isNotEmpty) return '« $_heard »';
       return isFrench
-          ? 'Je t’écoute… Dis par exemple « cherche un café » ou « ouvre le panier ».'
-          : 'Listening… Try “find a laptop” or “open my cart”.';
+          ? 'Je t’écoute… Dis par exemple « cherche un iPhone », « ouvre le panier » ou « cherche sur internet des AirPods ».'
+          : 'Listening… Try “find a laptop”, “open my cart” or “search the web for AirPods”.';
     }
     return _error ?? _reply;
   }
 
-  void setLang(String lang) {
+  // Appelé par main.dart quand la langue de l'app change
+  void syncLang(String lang) {
     _lang = lang;
+  }
+
+  void setWebQuery(String? q) {
+    _webQuery = (q == null || q.trim().isEmpty) ? null : q.trim();
     notifyListeners();
   }
 
@@ -40,14 +64,20 @@ class VoiceAssistant extends ChangeNotifier {
     _reply = null;
     _error = null;
     _heard = '';
+    _youSaid = null;
+    _webQuery = null;
+    stopSpeaking();
     notifyListeners();
   }
 
   // Écoute une phrase, puis appelle onFinal avec le texte entendu
   Future<void> start(void Function(String text) onFinal) async {
+    await stopSpeaking();
     _reply = null;
     _error = null;
     _heard = '';
+    _youSaid = null;
+    _webQuery = null;
     try {
       if (!_ready) {
         _ready = await _speech.initialize(
@@ -92,6 +122,7 @@ class VoiceAssistant extends ChangeNotifier {
         _heard = result.recognizedWords;
         if (result.finalResult) {
           _listening = false;
+          if (_heard.trim().isNotEmpty) _youSaid = _heard;
           notifyListeners();
           if (_heard.trim().isNotEmpty) onFinal(_heard);
         } else {
@@ -107,15 +138,42 @@ class VoiceAssistant extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Affiche la réponse et la lit à voix haute
+  // Affiche la réponse dans la bulle et la lit à voix haute
   Future<void> say(String text) async {
     _reply = text;
     notifyListeners();
+    await readAloud(text);
+  }
+
+  // Bouton 🔊 : relire la dernière réponse
+  Future<void> speakAgain() async {
+    final r = _reply;
+    if (r != null) await readAloud(r);
+  }
+
+  // Lit un texte à voix haute (french: null = langue de l'assistant)
+  Future<void> readAloud(String text, {bool? french}) async {
     try {
-      await _tts.setLanguage(locale);
+      await _tts.stop();
+      final fr = french ?? isFrench;
+      await _tts.setLanguage(fr ? 'fr-FR' : 'en-US');
+      _speaking = true;
+      notifyListeners();
       await _tts.speak(text);
     } catch (e) {
+      _speaking = false;
+      notifyListeners();
       debugPrint('Synthèse vocale impossible : $e');
+    }
+  }
+
+  Future<void> stopSpeaking() async {
+    try {
+      await _tts.stop();
+    } catch (_) {}
+    if (_speaking) {
+      _speaking = false;
+      notifyListeners();
     }
   }
 

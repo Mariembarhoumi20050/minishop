@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
 import '../utils/ui_helpers.dart';
 import '../widgets/product_image.dart';
+import '../l10n/tr.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -12,20 +13,23 @@ class CartScreen extends StatelessWidget {
     final cart = context.watch<CartProvider>();
     final items = cart.items;
     final cs = Theme.of(context).colorScheme;
+    final fr = context.isFr;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mon panier'),
+        title: Text(fr ? 'Mon panier' : 'My cart'),
         actions: [
           if (!cart.isEmpty)
             IconButton(
-              tooltip: 'Vider le panier',
+              tooltip: fr ? 'Vider le panier' : 'Empty the cart',
               icon: const Icon(Icons.delete_outline),
               onPressed: () async {
                 final ok = await confirm(
                   context,
-                  'Vider le panier ?',
-                  'Tous les articles seront retirés.',
+                  fr ? 'Vider le panier ?' : 'Empty the cart?',
+                  fr
+                      ? 'Tous les articles seront retirés.'
+                      : 'All items will be removed.',
                 );
                 if (ok) cart.clear();
               },
@@ -33,15 +37,16 @@ class CartScreen extends StatelessWidget {
         ],
       ),
       body: cart.isEmpty
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.shopping_cart_outlined, size: 80, color: Colors.grey),
-                  SizedBox(height: 12),
+                  const Icon(Icons.shopping_cart_outlined,
+                      size: 80, color: Colors.grey),
+                  const SizedBox(height: 12),
                   Text(
-                    'Ton panier est vide',
-                    style: TextStyle(fontSize: 18, color: Colors.grey),
+                    fr ? 'Ton panier est vide' : 'Your cart is empty',
+                    style: const TextStyle(fontSize: 18, color: Colors.grey),
                   ),
                 ],
               ),
@@ -77,11 +82,13 @@ class CartScreen extends StatelessWidget {
                           messenger.showSnackBar(
                             SnackBar(
                               behavior: SnackBarBehavior.floating,
-                              content: Text('${p.title} retiré du panier'),
+                              content: Text(fr
+                                  ? '${p.name(fr)} retiré du panier'
+                                  : '${p.name(fr)} removed from cart'),
                               duration: const Duration(seconds: 3),
                               persist: false,
                               action: SnackBarAction(
-                                label: 'Annuler',
+                                label: fr ? 'Annuler' : 'Undo',
                                 onPressed: () {
                                   for (int i = 0; i < qty; i++) {
                                     cart.add(p);
@@ -99,7 +106,7 @@ class CartScreen extends StatelessWidget {
                               child: ProductImage(product: p, iconSize: 28),
                             ),
                             title: Text(
-                              p.title,
+                              p.name(fr),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -114,7 +121,7 @@ class CartScreen extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  tooltip: 'Moins',
+                                  tooltip: fr ? 'Moins' : 'Less',
                                   icon: const Icon(Icons.remove_circle_outline),
                                   onPressed: () => cart.decrease(p),
                                 ),
@@ -125,7 +132,7 @@ class CartScreen extends StatelessWidget {
                                   ),
                                 ),
                                 IconButton(
-                                  tooltip: 'Plus',
+                                  tooltip: fr ? 'Plus' : 'More',
                                   icon: const Icon(Icons.add_circle_outline),
                                   // addToCart affiche "Stock maximum atteint" si besoin
                                   onPressed: () => addToCart(context, p),
@@ -155,7 +162,9 @@ class CartScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('${cart.totalCount} article(s)'),
+                              Text(fr
+                                  ? '${cart.totalCount} article(s)'
+                                  : '${cart.totalCount} item(s)'),
                               Text(
                                 '${cart.totalPrice.toStringAsFixed(2)} DT',
                                 style: TextStyle(
@@ -172,19 +181,25 @@ class CartScreen extends StatelessWidget {
                             final total = cart.totalPrice.toStringAsFixed(2);
                             final ok = await confirm(
                               context,
-                              'Confirmer la commande ?',
-                              'Total à payer : $total DT',
+                              fr
+                                  ? 'Confirmer la commande ?'
+                                  : 'Confirm your order?',
+                              fr
+                                  ? 'Total à payer : $total DT'
+                                  : 'Total to pay: $total DT',
                             );
                             if (!ok || !context.mounted) return;
                             cart.clear();
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 behavior: SnackBarBehavior.floating,
-                                content: Text('Commande validée, merci !'),
+                                content: Text(fr
+                                    ? 'Commande validée, merci !'
+                                    : 'Order confirmed, thank you!'),
                               ),
                             );
                           },
-                          child: const Text('Commander'),
+                          child: Text(fr ? 'Commander' : 'Checkout'),
                         ),
                       ],
                     ),

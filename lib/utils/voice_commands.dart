@@ -3,6 +3,7 @@ import 'text_utils.dart';
 // Ce que l'utilisateur a demandé à voix haute
 enum VoiceAction {
   search,
+  webSearch, // chercher sur internet (Google)
   openCart,
   openFavorites,
   openShop,
@@ -26,6 +27,19 @@ bool _has(String text, List<String> words) => words.any(text.contains);
 // Transforme la phrase entendue (français ou anglais) en commande
 VoiceCommand parseVoiceCommand(String heard) {
   final t = normalize(heard).trim();
+
+  // "cherche sur internet ..." / "search the web for ..." -> Google
+  const webMarkers = [
+    'sur internet', 'sur le web', 'sur google', 'dans google',
+    'on the internet', 'on the web', 'the web for', 'online for', 'on google',
+  ];
+  if (_has(t, webMarkers) || t.startsWith('google ')) {
+    var q = t;
+    for (final m in [...webMarkers, 'google ']) {
+      q = q.replaceAll(m, ' ');
+    }
+    return VoiceCommand(VoiceAction.webSearch, _cleanQuery(q));
+  }
 
   if (_has(t, ['moins cher', 'prix croissant', 'cheapest', 'low to high', 'lowest price'])) {
     return const VoiceCommand(VoiceAction.sortAsc);
@@ -55,8 +69,13 @@ VoiceCommand parseVoiceCommand(String heard) {
     return const VoiceCommand(VoiceAction.openShop);
   }
 
-  // Sinon : c'est une recherche. On enlève "je cherche", "find", "un", "the"...
-  var q = t;
+  // Sinon : c'est une recherche dans la boutique
+  return VoiceCommand(VoiceAction.search, _cleanQuery(t));
+}
+
+// Enlève "je cherche", "find", "un", "the"... pour garder le nom du produit
+String _cleanQuery(String text) {
+  var q = text.replaceAll(RegExp(r'\s+'), ' ').trim();
   const prefixes = [
     'est-ce que vous avez ', 'est ce que vous avez ', 'vous avez ',
     'je cherche ', 'je veux ', 'cherche ', 'recherche ',
@@ -81,6 +100,5 @@ VoiceCommand parseVoiceCommand(String heard) {
       break;
     }
   }
-  q = q.replaceAll(RegExp(r'[?.!,]'), '').trim();
-  return VoiceCommand(VoiceAction.search, q);
+  return q.replaceAll(RegExp(r'[?.!,]'), '').trim();
 }

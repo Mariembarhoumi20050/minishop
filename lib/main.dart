@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/catalog_provider.dart';
 import 'providers/favorites_provider.dart';
+import 'providers/language_provider.dart';
 import 'providers/tab_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/voice_provider.dart';
@@ -28,7 +29,12 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => FavoritesProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => TabProvider()),
-        ChangeNotifierProvider(create: (_) => VoiceAssistant()),
+        ChangeNotifierProvider(create: (_) => LanguageProvider()),
+        // L'assistant vocal parle la langue de l'app
+        ChangeNotifierProxyProvider<LanguageProvider, VoiceAssistant>(
+          create: (_) => VoiceAssistant(),
+          update: (_, language, voice) => voice!..syncLang(language.lang),
+        ),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, theme, _) => MaterialApp(

@@ -6,6 +6,7 @@ import '../widgets/favorite_button.dart';
 import '../widgets/price_tag.dart';
 import '../widgets/product_image.dart';
 import 'product_detail_screen.dart';
+import '../l10n/tr.dart';
 
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
@@ -14,24 +15,25 @@ class FavoritesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final all = context.watch<CatalogProvider>().all;
     final favs = context.watch<FavoritesProvider>().favorites(all);
+    final fr = context.isFr;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mes favoris')),
+      appBar: AppBar(title: Text(fr ? 'Mes favoris' : 'My favorites')),
       body: favs.isEmpty
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.favorite_border, size: 80, color: Colors.grey),
-                  SizedBox(height: 12),
+                  const Icon(Icons.favorite_border, size: 80, color: Colors.grey),
+                  const SizedBox(height: 12),
                   Text(
-                    'Aucun favori pour le moment',
-                    style: TextStyle(fontSize: 18, color: Colors.grey),
+                    fr ? 'Aucun favori pour le moment' : 'No favorites yet',
+                    style: const TextStyle(fontSize: 18, color: Colors.grey),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
-                    'Appuie sur le cœur d’un produit',
-                    style: TextStyle(color: Colors.grey),
+                    fr ? 'Appuie sur le cœur d’un produit' : 'Tap the heart on a product',
+                    style: const TextStyle(color: Colors.grey),
                   ),
                 ],
               ),
@@ -49,7 +51,7 @@ class FavoritesScreen extends StatelessWidget {
                       child: ProductImage(product: p, iconSize: 28),
                     ),
                     title: Text(
-                      p.title,
+                      p.name(fr),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

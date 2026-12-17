@@ -4,12 +4,15 @@ import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../providers/catalog_provider.dart';
 import '../providers/favorites_provider.dart';
+import '../providers/language_provider.dart';
+import '../l10n/tr.dart';
 import '../providers/tab_provider.dart';
 import '../providers/theme_provider.dart';
 import '../providers/voice_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/ui_helpers.dart';
 import '../utils/voice_commands.dart';
+import '../utils/web_helpers.dart';
 import '../widgets/product_card.dart';
 import '../widgets/product_image.dart';
 import '../widgets/promo_banner.dart';
@@ -64,8 +67,21 @@ class _HomeScreenState extends State<HomeScreen> {
     final fr = voice.isFrench;
 
     final cmd = parseVoiceCommand(text);
+    voice.setWebQuery(null);
     String reply = '';
     switch (cmd.action) {
+      case VoiceAction.webSearch:
+        if (cmd.query.isEmpty) {
+          reply = fr
+              ? 'Que veux-tu chercher sur internet ?'
+              : 'What do you want to search on the web?';
+          break;
+        }
+        voice.setWebQuery(cmd.query);
+        await openWebSearch(cmd.query);
+        reply = fr
+            ? 'J’ouvre Google pour « ${cmd.query} ». Si rien ne s’ouvre, appuie sur le bouton Web.'
+            : 'Opening Google for “${cmd.query}”. If nothing opens, tap the Web button.';
       case VoiceAction.openCart:
         tabs.go(2);
         final total = cart.totalPrice.toStringAsFixed(2);
@@ -122,11 +138,12 @@ class _HomeScreenState extends State<HomeScreen> {
         cat.setCategory(null);
         cat.setQuery(cmd.query);
         _searchController.text = cmd.query;
+        voice.setWebQuery(cmd.query); // bouton "Chercher sur le web"
         final n = cat.filtered.length;
         if (n == 0) {
           reply = fr
-              ? 'Je n’ai trouvé aucun produit pour « ${cmd.query} ».'
-              : 'I couldn’t find any product for “${cmd.query}”.';
+              ? 'Je n’ai trouvé aucun produit pour « ${cmd.query} ». Tu peux chercher sur le web.'
+              : 'I couldn’t find any product for “${cmd.query}”. You can search the web.';
         } else {
           reply = fr
               ? 'J’ai trouvé $n produit(s) pour « ${cmd.query} ».'
@@ -150,6 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final shown = cat.filtered;
     final isDark = context.watch<ThemeProvider>().isDark;
     final cs = Theme.of(context).colorScheme;
+    final fr = context.isFr; // langue de l'app
 
     return Scaffold(
       body: SafeArea(
@@ -170,15 +188,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Bonjour 👋',
+                              fr ? 'Bonjour 👋' : 'Hello 👋',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: cs.onSurfaceVariant,
                               ),
                             ),
-                            const Text(
-                              'Trouve ton bonheur',
-                              style: TextStyle(
+                            Text(
+                              fr ? 'Trouve ton bonheur' : 'Find what you love',
+                              style: const TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -190,7 +208,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: isDark
                             ? Icons.light_mode_rounded
                             : Icons.dark_mode_rounded,
-                        tooltip: isDark ? 'Mode clair' : 'Mode sombre',
+                        tooltip: isDark
+                            ? (fr ? 'Mode clair' : 'Light mode')
+                            : (fr ? 'Mode sombre' : 'Dark mode'),
                         onTap: () => context.read<ThemeProvider>().toggle(),
                       ),
                     ],
@@ -216,12 +236,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             onChanged: cat.setQuery,
                             textInputAction: TextInputAction.search,
                             decoration: InputDecoration(
-                              hintText: 'Rechercher un produit...',
+                              hintText: fr
+                                  ? 'Rechercher un produit...'
+                                  : 'Search a product...',
                               prefixIcon: const Icon(Icons.search_rounded),
                               suffixIcon: cat.query.isEmpty
                                   ? null
                                   : IconButton(
-                                      tooltip: 'Effacer',
+                                      tooltip: fr ? 'Effacer' : 'Clear',
                                       icon: const Icon(Icons.close_rounded),
                                       onPressed: () {
                                         _searchController.clear();
@@ -237,8 +259,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(width: 8),
                       _LangToggle(
-                        isFrench: voice.isFrench,
-                        onChanged: voice.setLang,
+                        // FR | EN : change la langue de TOUTE l'app
+                        isFrench: fr,
+                        onChanged: context.read<LanguageProvider>().setLang,
                       ),
                       const SizedBox(width: 8),
                       _MicButton(
@@ -267,12 +290,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
 
               // ----- Catégories -----
-              const SliverToBoxAdapter(
+              SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
                   child: Text(
-                    'Catégories',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                    fr ? 'Catégories' : 'Categories',
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -283,9 +306,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     children: [
-                      _chip(cat, 'Tous', null, Icons.apps_rounded),
+                      _chip(cat, fr ? 'Tous' : 'All', null, Icons.apps_rounded),
                       for (final c in cat.categories)
-                        _chip(cat, pretty(c), c, iconForCategory(c)),
+                        _chip(cat, pretty(c, fr: fr), c, iconForCategory(c)),
                     ],
                   ),
                 ),
@@ -305,12 +328,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         const Icon(Icons.wifi_off_rounded, size: 18),
                         const SizedBox(width: 8),
-                        const Expanded(
-                          child: Text('Hors ligne : seulement nos produits'),
+                        Expanded(
+                          child: Text(fr
+                              ? 'Hors ligne : seulement nos produits'
+                              : 'Offline: our products only'),
                         ),
                         TextButton(
                           onPressed: cat.load,
-                          child: const Text('Réessayer'),
+                          child: Text(fr ? 'Réessayer' : 'Retry'),
                         ),
                       ],
                     ),
@@ -323,9 +348,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 18, 12, 4),
                   child: Row(
                     children: [
-                      const Text(
-                        'Nos produits',
-                        style: TextStyle(
+                      Text(
+                        fr ? 'Nos produits' : 'Our products',
+                        style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                         ),
@@ -350,28 +375,28 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       const Spacer(),
                       PopupMenuButton<SortMode>(
-                        tooltip: 'Trier',
+                        tooltip: fr ? 'Trier' : 'Sort',
                         initialValue: cat.sort,
                         onSelected: cat.setSort,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        itemBuilder: (_) => const [
+                        itemBuilder: (_) => [
                           PopupMenuItem(
                             value: SortMode.none,
-                            child: Text('Par défaut'),
+                            child: Text(fr ? 'Par défaut' : 'Default'),
                           ),
                           PopupMenuItem(
                             value: SortMode.priceAsc,
-                            child: Text('Prix croissant'),
+                            child: Text(fr ? 'Prix croissant' : 'Price: low to high'),
                           ),
                           PopupMenuItem(
                             value: SortMode.priceDesc,
-                            child: Text('Prix décroissant'),
+                            child: Text(fr ? 'Prix décroissant' : 'Price: high to low'),
                           ),
                           PopupMenuItem(
                             value: SortMode.rating,
-                            child: Text('Mieux notés'),
+                            child: Text(fr ? 'Mieux notés' : 'Top rated'),
                           ),
                         ],
                         child: Container(
@@ -381,12 +406,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: AppTheme.cardColor(context),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.tune_rounded, size: 18),
-                              SizedBox(width: 6),
-                              Text('Trier', style: TextStyle(fontSize: 13)),
+                              const Icon(Icons.tune_rounded, size: 18),
+                              const SizedBox(width: 6),
+                              Text(fr ? 'Trier' : 'Sort',
+                                  style: const TextStyle(fontSize: 13)),
                             ],
                           ),
                         ),
@@ -409,19 +435,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 )
               else if (shown.isEmpty)
-                const SliverFillRemaining(
+                SliverFillRemaining(
                   hasScrollBody: false,
                   child: Padding(
-                    padding: EdgeInsets.all(32),
+                    padding: const EdgeInsets.all(32),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.search_off_rounded,
+                        const Icon(Icons.search_off_rounded,
                             size: 72, color: Colors.grey),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
-                          'Aucun produit trouvé',
-                          style: TextStyle(fontSize: 17, color: Colors.grey),
+                          fr ? 'Aucun produit trouvé' : 'No products found',
+                          style: const TextStyle(fontSize: 17, color: Colors.grey),
                         ),
                       ],
                     ),
@@ -524,7 +550,7 @@ class _LangToggle extends StatelessWidget {
   Widget _item(BuildContext context, String text, bool selected, VoidCallback onTap) {
     final cs = Theme.of(context).colorScheme;
     return Tooltip(
-      message: text == 'FR' ? 'Assistant en français' : 'Assistant in English',
+      message: text == 'FR' ? 'Français' : 'English',
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
@@ -612,7 +638,9 @@ class _MicButtonState extends State<_MicButton>
               ),
             ),
           Tooltip(
-            message: widget.listening ? 'Arrêter' : 'Assistant vocal',
+            message: widget.listening
+                ? context.tr('Arrêter', 'Stop')
+                : context.tr('Assistant vocal', 'Voice assistant'),
             child: Material(
               color: color,
               shape: const CircleBorder(),
@@ -637,7 +665,8 @@ class _MicButtonState extends State<_MicButton>
   }
 }
 
-// Bulle qui affiche ce que l'assistant entend et répond
+// La "discussion" avec l'assistant : ce que tu as dit, sa réponse,
+// un bouton 🔊 pour réécouter et un bouton 🌐 pour chercher sur le web
 class _AssistantBubble extends StatelessWidget {
   final VoiceAssistant voice;
 
@@ -646,55 +675,115 @@ class _AssistantBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final fr = voice.isFrench;
+    final webQuery = voice.webQuery;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      padding: const EdgeInsets.fromLTRB(14, 10, 6, 12),
       decoration: BoxDecoration(
         color: cs.primaryContainer,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: cs.primary,
-            child: Icon(
-              voice.listening
-                  ? Icons.graphic_eq_rounded
-                  : Icons.support_agent_rounded,
-              color: cs.onPrimary,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  voice.isFrench ? 'Assistant MiniShop' : 'MiniShop assistant',
+          // En-tête : avatar, nom, boutons 🔊 et ✕
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: cs.primary,
+                child: Icon(
+                  voice.listening
+                      ? Icons.graphic_eq_rounded
+                      : Icons.support_agent_rounded,
+                  color: cs.onPrimary,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  fr ? 'Assistant MiniShop' : 'MiniShop assistant',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: cs.onPrimaryContainer,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  voice.message ?? '',
-                  style: TextStyle(color: cs.onPrimaryContainer),
+              ),
+              if (!voice.listening && voice.hasReply)
+                IconButton(
+                  tooltip: voice.speaking
+                      ? (fr ? 'Arrêter la voix' : 'Stop')
+                      : (fr ? 'Écouter la réponse' : 'Listen'),
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    voice.speaking
+                        ? Icons.stop_circle_outlined
+                        : Icons.volume_up_rounded,
+                    color: cs.onPrimaryContainer,
+                  ),
+                  onPressed: voice.speaking ? voice.stopSpeaking : voice.speakAgain,
                 ),
-              ],
+              if (!voice.listening)
+                IconButton(
+                  tooltip: fr ? 'Fermer' : 'Close',
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(Icons.close_rounded, color: cs.onPrimaryContainer),
+                  onPressed: voice.dismiss,
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // Ce que l'utilisateur a dit (bulle à droite)
+          if (!voice.listening && voice.youSaid != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                margin: const EdgeInsets.only(right: 8, bottom: 6, left: 40),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: cs.primary,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  voice.youSaid!,
+                  style: TextStyle(color: cs.onPrimary, fontSize: 13),
+                ),
+              ),
+            ),
+          // La réponse de l'assistant (bulle à gauche)
+          Container(
+            margin: const EdgeInsets.only(right: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppTheme.cardColor(context),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              voice.message ?? '',
+              style: const TextStyle(fontSize: 13),
             ),
           ),
-          if (!voice.listening)
-            IconButton(
-              tooltip: 'Fermer',
-              visualDensity: VisualDensity.compact,
-              icon: Icon(Icons.close_rounded, color: cs.onPrimaryContainer),
-              onPressed: voice.dismiss,
+          // Bouton 🌐 : ouvre Google dans le navigateur
+          if (!voice.listening && webQuery != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: TextButton.icon(
+                icon: const Icon(Icons.public_rounded, size: 18),
+                label: Text(
+                  fr
+                      ? 'Chercher « $webQuery » sur le web'
+                      : 'Search “$webQuery” on the web',
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: cs.onPrimaryContainer,
+                ),
+                onPressed: () => openWebSearch(webQuery),
+              ),
             ),
         ],
       ),

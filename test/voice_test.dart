@@ -24,6 +24,19 @@ void main() {
     });
   });
 
+  group('Recherche web', () {
+    test('FR : cherche sur internet', () {
+      final c = parseVoiceCommand('Cherche sur internet des AirPods');
+      expect(c.action, VoiceAction.webSearch);
+      expect(c.query, 'airpods');
+    });
+    test('EN : search the web for', () {
+      final c = parseVoiceCommand('Search the web for a MacBook');
+      expect(c.action, VoiceAction.webSearch);
+      expect(c.query, 'macbook');
+    });
+  });
+
   group('Voice commands (EN)', () {
     test('search', () {
       final c = parseVoiceCommand('Find me a laptop');

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/tr.dart';
 
 // 5 étoiles, avec des demi-étoiles (4.5 -> 4 étoiles et demie)
 class RatingStars extends StatelessWidget {
@@ -12,7 +13,7 @@ class RatingStars extends StatelessWidget {
     final r = rating;
     if (r == null) {
       return Text(
-        'Pas encore noté',
+        context.tr('Pas encore noté', 'Not rated yet'),
         style: TextStyle(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
           fontSize: 12,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/product.dart';
 import '../providers/favorites_provider.dart';
+import '../l10n/tr.dart';
 
 // Le cœur lit et change les favoris dans FavoritesProvider
 class FavoriteButton extends StatelessWidget {
@@ -13,7 +14,9 @@ class FavoriteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isFav = context.watch<FavoritesProvider>().isFavorite(product);
     return IconButton(
-      tooltip: isFav ? 'Retirer des favoris' : 'Ajouter aux favoris',
+      tooltip: isFav
+          ? context.tr('Retirer des favoris', 'Remove from favorites')
+          : context.tr('Ajouter aux favoris', 'Add to favorites'),
       visualDensity: VisualDensity.compact,
       style: IconButton.styleFrom(
         backgroundColor:

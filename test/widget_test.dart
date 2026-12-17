@@ -34,16 +34,36 @@ void main() {
 
     test('fromJson lit le JSON de l’API', () {
       final p = Product.fromJson({
-        'id': 5,
+        'id': 999,
         'title': 'Test',
         'price': 9.99,
         'rating': 4,
         'stock': 3,
       });
       expect(p.title, 'Test');
+      expect(p.price, 31); // 9,99 \$ x 3,1 = 31 DT
       expect(p.rating, 4.0);
       expect(p.description, '');
       expect(p.inStock, isTrue);
+    });
+  });
+
+  group('Langues FR / EN', () {
+    test('un produit de l’API a un nom français et anglais', () {
+      final p = Product.fromJson({
+        'id': 5,
+        'title': 'Red Nail Polish',
+        'description': 'Glossy red polish',
+        'category': 'beauty',
+        'price': 8.99,
+      });
+      expect(p.name(true), 'Vernis à ongles rouge');
+      expect(p.name(false), 'Red Nail Polish');
+    });
+    test('nos produits ont les deux langues', () {
+      final iphone = products.first;
+      expect(iphone.name(true), 'Apple iPhone 13 Pro 128 Go');
+      expect(iphone.name(false), 'Apple iPhone 13 Pro 128 GB');
     });
   });
 
@@ -75,9 +95,9 @@ void main() {
     final catalog = CatalogProvider(autoLoad: false, initial: products);
 
     test('la recherche filtre par nom', () {
-      catalog.setQuery('café');
+      catalog.setQuery('nescafe');
       expect(catalog.filtered.length, 1);
-      expect(catalog.filtered.first.title, 'Café moulu 250 g');
+      expect(catalog.filtered.first.title, 'Nescafé Classic 200 g');
       catalog.setQuery('');
     });
 

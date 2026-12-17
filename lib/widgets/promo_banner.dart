@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../l10n/tr.dart';
 
 // Bannière de promotion : dégradé, gros "-20 %" et une icône décorative
 class PromoBanner extends StatelessWidget {
@@ -51,8 +52,8 @@ class PromoBanner extends StatelessWidget {
                     color: AppTheme.accent,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text(
-                    'OFFRE DE LA SEMAINE',
+                  child: Text(
+                    context.tr('OFFRE DE LA SEMAINE', 'DEAL OF THE WEEK'),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 10,
@@ -71,8 +72,8 @@ class PromoBanner extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const Text(
-                  'sur tout le catalogue',
+                Text(
+                  context.tr('sur tout le catalogue', 'on the whole catalog'),
                   style: TextStyle(color: Colors.white70, fontSize: 14),
                 ),
               ],

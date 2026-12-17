@@ -5,6 +5,7 @@ import '../utils/ui_helpers.dart';
 import 'favorite_button.dart';
 import 'price_tag.dart';
 import 'product_image.dart';
+import '../l10n/tr.dart';
 
 // Une case de la grille : photo, nom, note, prix, cœur et bouton panier
 class ProductCard extends StatelessWidget {
@@ -22,6 +23,7 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final fr = context.isFr;
 
     // Animation d'apparition : la case monte en devenant visible
     return TweenAnimationBuilder<double>(
@@ -76,7 +78,10 @@ class ProductCard extends StatelessWidget {
                                 color: Colors.black.withValues(alpha: 0.35),
                                 borderRadius: BorderRadius.circular(16),
                               ),
-                              child: _badge('Rupture de stock', Colors.red),
+                              child: _badge(
+                                fr ? 'Rupture de stock' : 'Out of stock',
+                                Colors.red,
+                              ),
                             ),
                           ),
                       ],
@@ -84,7 +89,7 @@ class ProductCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    product.title,
+                    product.name(fr),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -97,7 +102,7 @@ class ProductCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          pretty(product.category),
+                          pretty(product.category, fr: fr),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

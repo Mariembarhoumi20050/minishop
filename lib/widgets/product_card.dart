@@ -92,10 +92,7 @@ class ProductCard extends StatelessWidget {
                     product.name(fr),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
+                    style: AppTheme.title(size: 15),
                   ),
                   const SizedBox(height: 2),
                   Row(
@@ -113,7 +110,7 @@ class ProductCard extends StatelessWidget {
                       ),
                       if (product.rating != null) ...[
                         const Icon(Icons.star_rounded,
-                            size: 15, color: Colors.amber),
+                            size: 15, color: AppTheme.gold),
                         const SizedBox(width: 2),
                         Text(
                           product.rating!.toStringAsFixed(1),

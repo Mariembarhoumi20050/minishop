@@ -76,7 +76,7 @@ class ProductImage extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
+        color: cs.primary.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(16),
       ),
       clipBehavior: Clip.antiAlias,

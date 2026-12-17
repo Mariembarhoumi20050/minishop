@@ -196,10 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             Text(
                               fr ? 'Trouve ton bonheur' : 'Find what you love',
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTheme.title(size: 28),
                             ),
                           ],
                         ),
@@ -295,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
                   child: Text(
                     fr ? 'Catégories' : 'Categories',
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                    style: AppTheme.title(size: 19),
                   ),
                 ),
               ),
@@ -350,10 +347,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         fr ? 'Nos produits' : 'Our products',
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTheme.title(size: 19),
                       ),
                       const SizedBox(width: 8),
                       if (!cat.loading)

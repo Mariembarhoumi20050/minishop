@@ -9,6 +9,7 @@ import 'providers/theme_provider.dart';
 import 'providers/voice_provider.dart';
 import 'screens/root_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/app_background.dart';
 
 void main() => runApp(const MyApp());
 
@@ -43,6 +44,8 @@ class MyApp extends StatelessWidget {
           themeMode: theme.mode,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
+          // Le fond dégradé, derrière toutes les pages
+          builder: (context, child) => AppBackground(child: child!),
           home: const RootScreen(),
         ),
       ),

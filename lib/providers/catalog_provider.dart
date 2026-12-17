@@ -3,6 +3,7 @@ import '../data/products_data.dart';
 import '../models/product.dart';
 import '../services/api_service.dart';
 import '../utils/catalog_utils.dart' as utils;
+import '../utils/text_utils.dart';
 
 enum SortMode { none, priceAsc, priceDesc, rating }
 
@@ -73,13 +74,15 @@ class CatalogProvider extends ChangeNotifier {
 
   // La liste affichée : filtrée par catégorie + recherche, puis triée
   List<Product> get filtered {
-    final q = _query.trim().toLowerCase();
+    // normalize : sans accents ni majuscules ("cafe" trouve "Café")
+    final q = normalize(_query.trim());
     final List<Product> res = [];
     for (final p in _all) {
       if (_category != null && p.category != _category) continue;
       if (q.isNotEmpty &&
-          !p.title.toLowerCase().contains(q) &&
-          !p.category.toLowerCase().contains(q)) {
+          !normalize(p.title).contains(q) &&
+          !normalize(p.category).contains(q) &&
+          !normalize(p.description).contains(q)) {
         continue;
       }
       res.add(p);

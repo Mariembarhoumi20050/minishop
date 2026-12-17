@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../models/product.dart';
+import '../theme/app_theme.dart';
 import '../utils/ui_helpers.dart';
 import 'favorite_button.dart';
 import 'price_tag.dart';
 import 'product_image.dart';
-import 'rating_stars.dart';
 
 // Une case de la grille : photo, nom, note, prix, cœur et bouton panier
 class ProductCard extends StatelessWidget {
@@ -32,74 +32,124 @@ class ProductCard extends StatelessWidget {
         opacity: v,
         child: Transform.translate(offset: Offset(0, 20 * (1 - v)), child: child),
       ),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        margin: EdgeInsets.zero,
-        elevation: 1,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: ProductImage(product: product, hero: true),
-                      ),
-                      Positioned(
-                        top: 2,
-                        right: 2,
-                        child: FavoriteButton(product: product),
-                      ),
-                      Positioned(
-                        left: 6,
-                        top: 6,
-                        child: _badge('-20 %', Colors.orange.shade700),
-                      ),
-                      if (!product.inStock)
-                        Positioned(
-                          left: 6,
-                          bottom: 6,
-                          child: _badge('Rupture', Colors.red),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppTheme.cardColor(context),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: AppTheme.softShadow(context),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(22),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: Padding(
+                            padding: EdgeInsets.zero,
+                            child: ProductImage(product: product, hero: true),
+                          ),
                         ),
+                        Positioned(
+                          top: 4,
+                          right: 4,
+                          child: FavoriteButton(product: product),
+                        ),
+                        Positioned(
+                          left: 8,
+                          top: 8,
+                          child: _badge('-20 %', AppTheme.accent),
+                        ),
+                        if (!product.inStock)
+                          Positioned.fill(
+                            child: Container(
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.35),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: _badge('Rupture de stock', Colors.red),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    product.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          pretty(product.category),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      if (product.rating != null) ...[
+                        const Icon(Icons.star_rounded,
+                            size: 15, color: Colors.amber),
+                        const SizedBox(width: 2),
+                        Text(
+                          product.rating!.toStringAsFixed(1),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  product.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  pretty(product.category),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
-                ),
-                const SizedBox(height: 4),
-                RatingStars(rating: product.rating),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Expanded(child: PriceTag(product: product)),
-                    IconButton.filled(
-                      visualDensity: VisualDensity.compact,
-                      iconSize: 18,
-                      tooltip: 'Ajouter au panier',
-                      icon: const Icon(Icons.add_shopping_cart),
-                      onPressed: product.inStock
-                          ? () => addToCart(context, product)
-                          : null,
-                    ),
-                  ],
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(child: PriceTag(product: product, fontSize: 15)),
+                      // Bouton panier : carré arrondi
+                      Material(
+                        color: product.inStock ? cs.primary : cs.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: product.inStock
+                              ? () => addToCart(context, product)
+                              : null,
+                          child: SizedBox(
+                            width: 38,
+                            height: 38,
+                            child: Icon(
+                              Icons.add_rounded,
+                              color: product.inStock
+                                  ? cs.onPrimary
+                                  : cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -112,14 +162,14 @@ class ProductCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         text,
         style: const TextStyle(
           color: Colors.white,
           fontSize: 11,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

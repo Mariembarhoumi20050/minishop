@@ -1,36 +1,94 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
-// Bannière de promotion affichée en haut de l'écran d'accueil
+// Bannière de promotion : dégradé, gros "-20 %" et une icône décorative
 class PromoBanner extends StatelessWidget {
   const PromoBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      height: 140,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.teal,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0F766E), Color(0xFF14B8A6)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
       ),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Text(
-            'Offre de la semaine',
-            style: TextStyle(color: Colors.white70, fontSize: 13),
+          // Cercles décoratifs
+          Positioned(
+            right: -30,
+            top: -40,
+            child: _circle(150, 0.10),
           ),
-          SizedBox(height: 4),
-          Text(
-            '-20 % sur tout le catalogue',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+          Positioned(
+            right: 70,
+            bottom: -50,
+            child: _circle(100, 0.08),
+          ),
+          const Positioned(
+            right: 22,
+            top: 0,
+            bottom: 0,
+            child: Icon(Icons.local_offer_rounded,
+                size: 64, color: Colors.white24),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.accent,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'OFFRE DE LA SEMAINE',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  '-20 %',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 34,
+                    height: 1.1,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const Text(
+                  'sur tout le catalogue',
+                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _circle(double size, double alpha) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: alpha),
+        ),
+      );
 }
